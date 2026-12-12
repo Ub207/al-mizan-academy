@@ -1,137 +1,52 @@
-# 🕌 Mizan Academy
+# Al-Mizan Academy
 
-> Marketing website **+** RAG-powered AI assistant for **Mizan Academy** (also known as Al-Mizan Online Quran Academy) — one-to-one online Quran classes for kids and adults, taught by **Ubaid ur Rahman** (Hafiz-e-Quran, Fazil Graduate, Saba Qira'at specialist).
+**A live admissions website for one-to-one online Quran and Tajweed lessons.** Families can explore courses, meet the instructor, and ask about a free 20-minute trial through WhatsApp. The separate AI assistant answers routine academy questions using a curated knowledge base.
 
-![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
-![Groq](https://img.shields.io/badge/Groq-GPT--OSS%20120B-F55036)
-![FAISS](https://img.shields.io/badge/FAISS-vector%20search-0467DF)
-![RAG](https://img.shields.io/badge/RAG-retrieval%20augmented-6C4AB6)
+[Visit the live academy](https://mizan-academy.netlify.app/) · [View the UK parent landing page](https://mizan-academy.netlify.app/online-quran-classes-uk/) · [Open the AI assistant](https://al-mizan-academy.streamlit.app/)
 
-**🌐 Live website:** https://ub207.github.io/al-mizan-academy/
-**🤖 Live AI assistant:** https://al-mizan-academy.streamlit.app
+## What this project shows
 
----
+| Visitor need | How the project addresses it |
+| --- | --- |
+| Understand where a child should start | The UK parent page explains the difference between Qaida, supported Quran reading and Tajweed practice. |
+| Take the next step | The site connects families with the academy through WhatsApp. Plans and fees are confirmed by the academy, not quoted by the bot. |
+| Ask routine questions | A separately deployed Streamlit assistant retrieves relevant academy information before composing an answer. It sends religious-ruling questions to qualified scholars instead. |
 
-## What's in this repo
+The website is a live portfolio example, not a hosted product for other academies. For a similar site or an inquiry workflow tailored to your academy, [contact Ubaid on LinkedIn](https://www.linkedin.com/in/ubaid-ur-rahman-2bbb59245/).
 
-One repository ships **two** deliverables that deploy to two different places:
+## Run the website locally
 
-| Component | File(s) | Deploys to |
-|-----------|---------|-----------|
-| Academy website (single self-contained page) | `index.html` | **GitHub Pages** → `ub207.github.io/al-mizan-academy/` |
-| RAG AI chatbot (Streamlit) | `app.py` + `quran_academy_kb.txt` | **Streamlit Cloud** → `al-mizan-academy.streamlit.app` |
-
-The website embeds the chatbot in an `<iframe>`, so visitors can chat with the assistant right on the site.
-
-## ✨ Features
-
-- **24/7 AI assistant** for course, pricing, scheduling, and enrollment questions
-- **Grounded answers (RAG)** — replies come from a curated knowledge base, so course details aren't hallucinated
-- **Knows the full catalogue** — courses across Quran, Tajweed, Translation, Islamic Studies, and Arabic, plus the *Saba Qira'at* and *Ijazah* specializations
-- **Typo / transliteration tolerant** — understands variations like `gardan` → `Gardaan`
-- **Warm, culturally-aware tone** with natural Islamic greetings
-- **Stays in its lane** — politely redirects religious rulings (Fatwa) to qualified scholars
-- **Free-trial guidance** — nudges prospective students toward booking a free class
-- **Responsive, accessible, SEO-ready website** with the chatbot embedded inline
-
-## 🧠 How the AI assistant works (RAG)
-
-```
-quran_academy_kb.txt
-  → split into Q&A chunks
-  → embed each chunk (all-MiniLM-L6-v2, sentence-transformers)
-  → store in a FAISS IndexFlatL2 vector index (in-memory, no external DB)
-
-user question
-  → embed → retrieve the top-6 most relevant chunks
-  → inject [retrieved context] + [authoritative course catalogue] + [last 6 turns]
-  → Groq chat completion (openai/gpt-oss-120b)
-  → grounded answer
-```
-
-The full course catalogue also lives directly in the system prompt, so the bot **always** knows every course by name — even if a specific question doesn't retrieve the right chunk.
-
-## 🛠️ Tech stack
-
-- **Python 3.9+**
-- **Streamlit** — chat UI
-- **Groq API** — `openai/gpt-oss-120b` (GPT-OSS 120B)
-- **sentence-transformers** — `all-MiniLM-L6-v2` embeddings
-- **FAISS** (`faiss-cpu`) — vector similarity search
-- **langchain-text-splitters** — fallback chunking
-- **python-dotenv** — local secrets
-
-## 📁 Project structure
-
-```
-al-mizan-academy/
-├── index.html                  <- Academy website (single self-contained page)
-├── assets/                     <- Teacher portraits (WebP + JPEG, 3 sizes) + OG cover
-├── app.py                      <- RAG AI chatbot (Streamlit + Groq)
-├── quran_academy_kb.txt        <- Chatbot knowledge base (Q&A format)
-├── robots.txt                  <- Crawl rules + sitemap reference
-├── sitemap.xml                 <- Site sitemap
-├── requirements.txt            <- Python dependencies
-├── .streamlit/
-│   └── secrets.toml.example    <- API-key template for Streamlit Cloud
-├── CLAUDE.md                   <- Repo guide for AI coding assistants
-└── README.md
-```
-
-## 🚀 Run locally
+Requirements: Node.js 18 or newer and Python 3. The static build needs no npm dependencies.
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Add your Groq API key (free at https://console.groq.com)
-echo 'GROQ_API_KEY=your_key_here' > .env
-
-# 3. Launch — opens http://localhost:8501
-streamlit run app.py
+node build_public.js
+python -m http.server 8000 --directory dist
 ```
 
-> **Windows note:** if `streamlit` / `pip` aren't on your PATH, use the `py` launcher:
-> `py -m pip install -r requirements.txt` and `py -m streamlit run app.py`.
+Open [the homepage](http://localhost:8000/) and the [UK page](http://localhost:8000/online-quran-classes-uk/). On Windows, use `py` instead of `python` if needed. The local static server does not apply Netlify-specific redirects or headers.
 
-## ☁️ Deployment
+Production uses [Netlify](netlify.toml), which builds and publishes only `dist/`. The [build script](build_public.js) copies an explicit list of public pages, metadata and assets. Add new public files to that list, rather than publishing the repository root. The [GitHub Pages mirror](https://ub207.github.io/al-mizan-academy/) is tracked separately.
 
-### Chatbot → Streamlit Community Cloud (free)
+## Run the assistant locally
 
-1. Push this repo to GitHub.
-2. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
-3. **New app** → select this repo → set **Main file path** to `app.py`.
-4. **Advanced settings → Secrets**, paste this at the **top level** (not under a `[section]` header):
-   ```toml
-   GROQ_API_KEY = "your_key_here"
-   ```
-5. **Deploy.** Every push to `main` auto-redeploys the app.
+```bash
+python -m venv .venv
+# Activate .venv for your shell, then:
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
 
-### Website → GitHub Pages (free)
+Set `GROQ_API_KEY` in your environment or in an untracked `.streamlit/secrets.toml` using the [example](.streamlit/secrets.toml.example). The assistant needs network access for its embedding-model download and Groq API calls. The static website does not need the API key.
 
-1. Repo **Settings → Pages**.
-2. **Source:** *Deploy from a branch* → `gh-pages` → `/ (root)`. Note this is **not** `main` — the live site is served from a separate `gh-pages` branch that holds its own copy of `index.html`, `app.py`, and `quran_academy_kb.txt`. A push to `main` does **not** update the live site; the deploy is manual.
-3. Your site publishes at `https://<username>.github.io/al-mizan-academy/`.
+[app.py](app.py) builds an in-memory FAISS index from the Q&A entries in [quran_academy_kb.txt](quran_academy_kb.txt). At runtime it retrieves relevant passages using MiniLM embeddings and sends context to the Groq-hosted model. Retrieval helps ground replies but does not guarantee accuracy. Confirm schedules, fees and enrollment with the academy.
 
-### Connect the two
+When editing course information, keep the website, knowledge base and the course catalogue in `app.py` consistent. Keep the `Q:`/`A:` structure and restart or clear Streamlit's cache after edits.
 
-The website embeds the chatbot via an `<iframe>`. The Streamlit URL lives in one config object at the top of `index.html`'s `<script>` — `SITE.chatbotUrl` — plus the iframe `src` in the `#chatbot` section and two "open in new tab" links. Update them together if the deployment URL changes. `SITE.whatsappNumber`, `SITE.pricing`, and `SITE.analytics` are config-only too.
+## Check a change before release
 
-## 📚 Updating the knowledge base (important)
+- Run `node build_public.js`, then check that the homepage, UK page and referenced local assets load from `dist/`.
+- Open the trial links without sending a message; confirm they point to the academy's WhatsApp number. Check the mobile layout and video controls.
+- After deployment, check `/robots.txt`, `/sitemap.xml` and the canonical page URLs on Netlify.
+- For assistant changes, test a course question, a pricing question and a request for a religious ruling. Use fictional inputs; do not enter student records, family contact details or credentials.
 
-The assistant answers from **`quran_academy_kb.txt`**, *not* from the website. **If you change the website, mirror the change in the KB** — otherwise the bot won't know about it.
-
-- **Keep the `Q:` / `A:` format.** The loader chunks the KB by splitting on lines that start with `Q:` (one chunk per Q&A pair). Breaking that structure silently degrades retrieval quality.
-- **Refresh the cache after editing.** The KB and its embeddings are cached (`@st.cache_resource`), so changes won't appear until you **⋮ → Clear cache** (or restart the app).
-- **New/renamed course?** Update it in **both** `quran_academy_kb.txt` **and** the course catalogue in the system prompt inside `app.py`, so the bot always recognizes it.
-- **Pricing is quote-based.** Plans are 2, 3, or 5 classes per week; families receive a personalised quote. Do not state fixed prices on the site or in the KB — ask the owner for current rates before adding them.
-
-## 📞 Contact
-
-- 🌐 **Website:** https://ub207.github.io/al-mizan-academy/
-- ✉️ **Email:** usmanubaidurrehman@gmail.com
-- 💬 **Free trial class** available via WhatsApp
-
----
-
-© 2026 Mizan Academy (Al-Mizan Online Quran Academy) — Ubaid ur Rahman. Built with ❤️ using Streamlit & Groq AI.
+Built by [Ubaid ur Rahman](https://github.com/Ub207) for Al-Mizan Academy.
